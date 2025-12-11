@@ -17,7 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import android.text.method.ScrollingMovementMethod // ★★★ この行を追加 ★★★
-
+import android.content.Intent // ★★★ この行を追加 ★★★
 /*class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -84,6 +84,10 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this, "人数を入力してください", Toast.LENGTH_SHORT).show()
             }
         }
+        // ★★★ NEW: 共有ボタンのクリックリスナーを追加 ★★★
+        binding.buttonShareMenu.setOnClickListener {
+            shareMenuResult()
+        }
     }
     // ★★★ 献立取得関数の定義を修正 ★★★
     private fun getMenuSuggestion(personCount: Int, menuTheme: String) {
@@ -91,6 +95,7 @@ class MainActivity : AppCompatActivity() {
         // UIを更新し、処理中であることをユーザーに伝える
         binding.textViewMenuResult.text = "献立を提案中..."
         binding.buttonGetMenu.isEnabled = false // ボタンを無効化
+        binding.buttonShareMenu.isEnabled = false // ★★★ 処理中は共有ボタンも無効化 ★★★
 
         // ★★★ プロンプト生成ロジックを条件分岐で修正 ★★★
         val prompt = if (menuTheme.isNotEmpty()) {
@@ -112,16 +117,45 @@ class MainActivity : AppCompatActivity() {
                     val resultText = response.text ?: "献立の取得に失敗しました。"
                     binding.textViewMenuResult.text = resultText
                     binding.buttonGetMenu.isEnabled = true
+
+                    // ★★★ 献立が取得できたら共有ボタンを有効化 ★★★
+                    if (resultText.isNotEmpty() && resultText != "献立の取得に失敗しました。") {
+                        binding.buttonShareMenu.isEnabled = true
+                    }
                 }
+
 
             } catch (e: Exception) {
                 // エラーが発生した場合
                 withContext(Dispatchers.Main) {
                     binding.textViewMenuResult.text = "エラーが発生しました: ${e.message}"
                     binding.buttonGetMenu.isEnabled = true
+                    binding.buttonShareMenu.isEnabled = false // エラー時は無効のまま
                     e.printStackTrace()
+
                 }
             }
+        }
+    }
+
+    // ★★★ NEW: 共有ロジック関数 ★★★
+    private fun shareMenuResult() {
+        val resultText = binding.textViewMenuResult.text.toString()
+
+        if (resultText.isNotEmpty() && resultText != "献立を提案中..." && resultText != "ここに献立メニューが表示されます") {
+            // 共有インテントを作成
+            val sendIntent: Intent = Intent().apply {
+                action = Intent.ACTION_SEND
+                putExtra(Intent.EXTRA_TEXT, resultText) // 送信するテキストを設定
+                type = "text/plain" // テキストデータであることを指定
+            }
+
+            // 共有ダイアログを起動
+            val shareIntent = Intent.createChooser(sendIntent, "献立メニューを共有")
+            startActivity(shareIntent)
+
+        } else {
+            Toast.makeText(this, "共有する献立メニューがありません", Toast.LENGTH_SHORT).show()
         }
     }
 }

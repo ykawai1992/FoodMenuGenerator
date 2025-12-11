@@ -36,7 +36,9 @@
         android:text="人数を教えてください (必須)"
         android:textSize="18sp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/edit_text_menu_theme" /> <EditText
+        app:layout_constraintTop_toBottomOf="@id/edit_text_menu_theme" />
+        
+    <EditText
         android:id="@+id/edit_text_person_count"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -55,14 +57,27 @@
         android:layout_marginTop="16dp"
         android:text="献立を提案してもらう"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/edit_text_person_count" /> <TextView
+        app:layout_constraintTop_toBottomOf="@id/edit_text_person_count" />
+
+    <Button
+        android:id="@+id/button_share_menu"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:text="共有する"
+        app:layout_constraintStart_toEndOf="@id/button_get_menu"
+        app:layout_constraintTop_toTopOf="@id/button_get_menu"
+        app:layout_constraintBottom_toBottomOf="@id/button_get_menu"
+        android:enabled="false" />
+
+    <TextView
         android:id="@+id/text_view_menu_result"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginTop="16dp"
         android:text="ここに献立メニューが表示されます"
         android:scrollbars="vertical"
-        app:layout_constraintStart_toStartOf="parent"
+        android:textIsSelectable="true"  app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/button_get_menu"
         app:layout_constraintBottom_toBottomOf="parent" />
